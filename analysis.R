@@ -108,3 +108,17 @@ richness_map <- ggplot() +
 
 #save map
 ggsave("results/richness_map.png", richness_map, width = 6, height = 6)
+
+#mean richness by latitude (occupied cells only)
+richness_by_lat <- richness |>
+  group_by(lat_cell) |>
+  summarise(mean_richness = mean(richness), n_cells = n(), .groups = "drop")
+
+ggplot(richness_by_lat, aes(x = lat_cell, y = mean_richness)) +
+  geom_line() +
+  geom_point() +
+  labs(x = "緯度", y = "平均種数") +
+  theme_bw()
+
+ggsave("results/richness_by_lat.png", width = 6, height = 4)
+
