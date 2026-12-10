@@ -125,3 +125,50 @@ ggplot(richness_by_lat, aes(x = lat_cell, y = mean_richness)) +
 
 ggsave("results/richness_by_lat.png", width = 6, height = 4)
 
+
+library(ape)
+library(ftolr)
+#load ftol
+fern_tree <- ft_tree(drop_og = TRUE)
+
+head(fern_tree$tip.label, 3)
+
+ferns_grid <- ferns_grid |>
+  mutate(species_tree = str_replace(species, " ", "_"))
+
+species_list <- ferns_grid |>
+  distinct(species_tree) |>
+  mutate(in_tree = species_tree %in% fern_tree$tip.label)
+
+species_list |>
+  count(in_tree)
+
+species_list |>
+  filter(!in_tree)
+
+hymeno_tree <- keep.tip(
+  fern_tree,
+  species_list |>
+    filter(in_tree) |>
+    pull(species_tree)
+)
+plot(hymeno_tree, cex = 0.8)
+
+#make function calc_PD
+calc_pd <- function(species, tree) {
+  sub_tree <- keep.tip(tree, species)   # 群集の種だけの系統樹
+  sum(sub_tree$edge.length)             # 枝の長さの合計
+}
+#calculate PD by cell
+pd_by_cell <- ferns_grid |>
+  filter(species_tree %in% hymeno_tree$tip.label) |>
+  group_by(lat_cell, long_cell) |>
+  filter(n() >= 2) |>                     # 2種以上の地点
+  summarize(
+    richness = n(),
+    pd       = calc_pd(species_tree, hymeno_tree),
+    .groups  = "drop"
+  )
+
+pd_by_cell
+
