@@ -31,12 +31,12 @@ ferns_raw <- ferns_raw |>
     year, institutionCode, catalogNumber
   )
 #create raw data csv
-write_csv(ferns_raw, "data_raw/hymenophyllaceae_gbif.csv")
+write_csv(ferns_raw, "data_raw/Lindsaeaceae_gbif.csv")
 
 
 #load raw data from csv file
-ferns_raw <- read_csv("data_raw/hymenophyllaceae_gbif.csv")
-ferns_raw
+ferns_raw <- read_csv("data_raw/Lindsaeaceae_gbif.csv")
+#ferns_raw
 
 
 #make clean data box 
@@ -63,7 +63,7 @@ ferns_grid <- ferns |>
 comm_matrix <- ferns_grid |>
   pivot_wider(names_from = species, values_from = present, values_fill = 0)
 
-dim(comm_matrix)
+#dim(comm_matrix)
 
 richness <- ferns_grid |>
   count(lat_cell, long_cell, name = "richness")
@@ -72,19 +72,19 @@ richness |>
   arrange(desc(richness))
 
 #making map
-japan <- rnaturalearth::ne_countries(
-  country = "Japan", scale = "medium", returnclass = "sf"
+Australia <- rnaturalearth::ne_countries(
+  country = "Australia", scale = "medium", returnclass = "sf"
 )
 
 richness_map <- ggplot() +
-  geom_sf(data = japan, fill = "grey90", color = "grey60") +
+  geom_sf(data =Australia, fill = "grey90", color = "grey60") +
   geom_tile(
     data = richness,
     aes(x = long_cell, y = lat_cell, fill = richness)
   ) +
   scale_fill_viridis_c() +
   labs(
-    title = "Hymenophyllaceae species richness in Japan",
+    title = "Hymenophyllaceae species richness in Australia",
     x = NULL, y = NULL, fill = "Richness"
   ) +
   theme_bw()
