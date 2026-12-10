@@ -172,3 +172,25 @@ pd_by_cell <- ferns_grid |>
 
 pd_by_cell
 
+#scatter plot: richness vs PD
+ggplot(pd_by_cell, aes(x = richness, y = pd)) +
+  geom_point() +
+  labs(x = "種数（richness）", y = "PD") +
+  theme_bw()
+
+ggsave("results/richness_pd.png", width = 6, height = 4)
+
+pd_map <- ggplot() +
+  geom_sf(
+    data = japan,
+    fill = "grey90", color = "grey60"
+  ) +
+  geom_tile(
+    data = pd_by_cell,
+    aes(x = long_cell, y = lat_cell, fill = pd)
+  ) +
+  scale_fill_viridis_c() +
+  labs(x = NULL, y = NULL, fill = "PD") +
+  theme_bw()
+
+pd_map
