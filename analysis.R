@@ -38,28 +38,6 @@ write_csv(ferns_raw, "data_raw/hymenophyllaceae_gbif.csv")
 ferns_raw <- read_csv("data_raw/hymenophyllaceae_gbif.csv")
 ferns_raw
 
-#use select() to choose column
-ferns_raw |>
-  select(species, lat = decimalLatitude, long = decimalLongitude)
-
-#use filter() to choose year
-ferns_raw |>
-  filter(year >= 2020)
-
-#use mutate() to change the contents of a column
-ferns_raw |>
-  filter(!is.na(coordinateUncertaintyInMeters)) |>
-  mutate(uncertainty_km = coordinateUncertaintyInMeters / 1000) |>
-  select(coordinateUncertaintyInMeters, uncertainty_km)
-
-#use count tocount the number of things in the data
-ferns_raw |>
-  count(taxonRank)
-
-#use distinct to obtain unique values
-ferns_raw |>
-  distinct(species) |>
-  nrow()
 
 #make clean data box 
 ferns <- ferns_raw |>
@@ -71,7 +49,7 @@ ferns <- ferns_raw |>
   distinct()                                           # 重複を除く
 
 #make grid
-grid_size <- 0.2
+grid_size <- 0.5
 
 ferns_grid <- ferns |>
   mutate(
