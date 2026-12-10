@@ -149,7 +149,7 @@ pd_by_cell <- ferns_grid |>
     .groups  = "drop"
   )
 
-pd_by_cell
+#pd_by_cell
 
 #scatter plot: richness vs PD
 ggplot(pd_by_cell, aes(x = richness, y = pd)) +
@@ -161,7 +161,7 @@ ggsave("results/richness_pd.png", width = 6, height = 4)
 
 pd_map <- ggplot() +
   geom_sf(
-    data = japan,
+    data = Australia,
     fill = "grey90", color = "grey60"
   ) +
   geom_tile(
@@ -173,3 +173,4 @@ pd_map <- ggplot() +
   theme_bw()
 
 pd_map
+ggsave("results/pd_map.png", width = 6, height = 4)
