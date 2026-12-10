@@ -103,7 +103,8 @@ ggplot(richness_by_lat, aes(x = lat_cell, y = mean_richness)) +
   labs(x = "緯度", y = "平均種数") +
   theme_bw()
 
-ggsave("results/richness_by_lat.png", width = 6, height = 4)
+#ggsave("results/richness_by_lat.png", width = 6, height = 4)
+#課題でないため無効化
 
 
 
