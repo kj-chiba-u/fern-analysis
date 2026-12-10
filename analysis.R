@@ -67,4 +67,44 @@ ferns <- ferns_raw |>
   select(species, lat = decimalLatitude, long = decimalLongitude) |>
   distinct()                                           # 重複を除く
 
-ferns
+#make grid
+grid_size <- 0.2
+
+ferns_grid <- ferns |>
+  mutate(
+    lat_cell  = floor(lat / grid_size) * grid_size + grid_size / 2,
+    long_cell = floor(long / grid_size) * grid_size + grid_size / 2
+  ) |>
+  distinct(species, lat_cell, long_cell) |>
+  mutate(present = 1)                      # この地点にいる = 1
+
+#create comm matrix
+comm_matrix <- ferns_grid |>
+  pivot_wider(names_from = species, values_from = present, values_fill = 0)
+
+dim(comm_matrix)
+
+richness <- ferns_grid |>
+  count(lat_cell, long_cell, name = "richness")
+
+richness |>
+  arrange(desc(richness))
+
+#making map
+library(sf)
+japan <- rnaturalearth::ne_countries(
+  country = "Japan", scale = "medium", returnclass = "sf"
+)
+
+richness_map <- ggplot() +
+  geom_sf(data = japan, fill = "grey90", color = "grey60") +
+  geom_tile(
+    data = richness,
+    aes(x = long_cell, y = lat_cell, fill = richness)
+  ) +
+  scale_fill_viridis_c() +
+  labs(x = NULL, y = NULL, fill = "Richness") +
+  theme_bw()
+
+#save map
+ggsave("results/richness_map.png", richness_map, width = 6, height = 6)
