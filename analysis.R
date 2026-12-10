@@ -103,7 +103,10 @@ richness_map <- ggplot() +
     aes(x = long_cell, y = lat_cell, fill = richness)
   ) +
   scale_fill_viridis_c() +
-  labs(x = NULL, y = NULL, fill = "Richness") +
+  labs(
+    title = "Hymenophyllaceae species richness in Japan",
+    x = NULL, y = NULL, fill = "Richness"
+  ) +
   theme_bw()
 
 #save map
