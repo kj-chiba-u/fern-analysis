@@ -1,14 +1,17 @@
-# 生データ：絶対に手で編集しない
+# raw data：絶対に手で編集しない
 dir.create("data_raw", showWarnings = FALSE)
-# 図や表：コードからいつでも再生成できる
+# figure：コードからいつでも再生成できる
 dir.create("results", showWarnings = FALSE)
 
 library(tidyverse)
 library(rgbif)
+library(sf)
+library(ape)
+library(ftolr)
 #get data from GBIF
 ferns_gbif <- occ_search(
-  scientificName = "Hymenophyllaceae",   # コケシノブ科
-  country        = "JP",                  # 日本
+  scientificName = "Lindsaeaceae",   #family
+  country        = "AU",                  # country
   hasCoordinate  = TRUE,                  # 緯度経度がある
   basisOfRecord  = "PRESERVED_SPECIMEN",  # 標本
   year           = "1980,2026",           # 1980年以降
@@ -20,7 +23,7 @@ ferns_gbif$meta$count    # 件数
 ferns_raw <- ferns_gbif$data
 dim(ferns_raw)           # 列が 140 もある！
 
-# 必要な列だけ残して、生データとして保存
+# cut column必要な列だけ残して、生データとして保存
 ferns_raw <- ferns_raw |>
   select(
     key, species, scientificName, taxonRank,
@@ -91,7 +94,6 @@ richness |>
   arrange(desc(richness))
 
 #making map
-library(sf)
 japan <- rnaturalearth::ne_countries(
   country = "Japan", scale = "medium", returnclass = "sf"
 )
@@ -126,8 +128,7 @@ ggplot(richness_by_lat, aes(x = lat_cell, y = mean_richness)) +
 ggsave("results/richness_by_lat.png", width = 6, height = 4)
 
 
-library(ape)
-library(ftolr)
+
 #load ftol
 fern_tree <- ft_tree(drop_og = TRUE)
 
